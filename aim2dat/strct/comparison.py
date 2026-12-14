@@ -193,7 +193,7 @@ def _compare_structures_comp_sym(
 
 
 def _compare_structures_coord(
-    structure1, structure2, distinguish_kinds, distance_threshold, **cn_kwargs
+    structure1, structure2, distinguish_kinds, distance_threshold, rel, **cn_kwargs
 ):
     red_f = any(bc for strct in [structure1, structure2] for bc in strct.pbc)
     same_chem_f = compare_formulas(
@@ -231,16 +231,18 @@ def _compare_structures_coord(
     for i in range(len(structure1)):
         new_matched_sites = []
         for j in matched_sites[i]:
-            if not _coordination_compare_sites(
+            if _coordination_compare_sites(
                 [structure1, structure2],
                 [i, j],
                 coords,
                 distinguish_kinds,
                 distance_threshold,
+                rel,
             ):
-                continue
-            new_matched_sites.append(j)
+                new_matched_sites.append(j)
         matched_sites[i] = set(new_matched_sites)
+    if any(len(val) == 0 for val in matched_sites.values()):
+        return False
 
     # Calculate multiplicities:
     strct_factor = len(structure2) / len(structure1)
@@ -256,14 +258,16 @@ def _compare_structures_coord(
             multiplicities[i] = 1.0
         else:
             mult_to_add = [i]
+            all_sites = sites1
             for j, sites2 in matched_sites.items():
                 if i == j:
                     continue
                 if multiplicities[j] > 0:
                     continue
-                if sites1 == sites2:
+                if sites1.issubset(sites2) or sites2.issubset(sites1):
                     mult_to_add.append(j)
-            if len(mult_to_add) != target_mult:
+                    all_sites.update(sites2)
+            if len(mult_to_add) != target_mult or len(all_sites) != target_mult:
                 return False
 
             for j in mult_to_add:

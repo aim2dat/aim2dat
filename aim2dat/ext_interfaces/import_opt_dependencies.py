@@ -24,6 +24,7 @@ _ext_interfaces_deps = {
     "phonopy": [("phonopy", "2.17.1", None)],
     "pymatgen": [("pymatgen", "2022.02.03", None)],
     "pyxtal": [("pyxtal", None, None)],
+    "rdkit": [("rdkit", None, None)],
     "spglib": [("spglib", "1.16.1", None)],
 }
 

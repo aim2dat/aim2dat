@@ -236,6 +236,7 @@ def test_list_methods():
         "from_aiida_structuredata",
         "from_phonopy_atoms",
         "from_openmm_simulation",
+        "from_rdkit_mol",
     ]
     assert Structure.export_methods == [
         "to_dict",
@@ -245,6 +246,7 @@ def test_list_methods():
         "to_aiida_structuredata",
         "to_phonopy_atoms",
         "to_openmm_simulation",
+        "to_rdkit_mol",
     ]
     assert Structure.analysis_methods == [
         "calc_point_group",
@@ -424,3 +426,10 @@ def test_openmm_pot_energy():
     )
     assert abs(energy - ref_energy) < 1e-5
     assert np.allclose(forces, ref_forces)
+
+
+def test_rdkit_interface_cycle(structure_comparison):
+    """Test rdkit interface cycle."""
+    strct = Structure.from_str("H2O")
+    strct2 = Structure.from_rdkit_mol(strct.to_rdkit_mol())
+    structure_comparison(strct, strct2)

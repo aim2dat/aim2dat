@@ -907,6 +907,42 @@ class Structure(AnalysisMixin, ManipulationMixin, ImportExportMixin):
         _update_label_attributes_extras(strct_dict, label, attributes, site_attributes, extras)
         return cls(**strct_dict)
 
+    @import_method
+    @classmethod
+    def from_rdkit_mol(
+        cls,
+        mol,
+        attributes: dict = None,
+        site_attributes: dict = None,
+        extras: dict = None,
+        label: str = None,
+    ):
+        """
+        Get structure from rdkit mol object.
+
+        Parameters
+        ----------
+        mol : rdkit.Chem.Mol
+            rdkit Mol object with an added conformer.
+        attributes : dict
+            Attributes stored within the structure object.
+        site_attributes : dict
+            Site attributes stored within the structure object.
+        extras : dict
+            Extras stored within the structure object.
+        label : str
+            Label used internally to store the structure in the object.
+
+        Returns
+        -------
+        aim2dat.strct.Structure
+            Structure.
+        """
+        backend_module = _return_ext_interface_modules("rdkit")
+        strct_dict = backend_module._extract_structure_from_mol(mol)
+        _update_label_attributes_extras(strct_dict, label, attributes, site_attributes, extras)
+        return cls(**strct_dict)
+
     @export_method
     def to_dict(
         self,
@@ -1095,6 +1131,19 @@ class Structure(AnalysisMixin, ManipulationMixin, ImportExportMixin):
         return backend_module._create_simulation(
             self, potential, integrator, potential_kwargs, bonds, device
         )
+
+    @export_method
+    def to_rdkit_mol(self):
+        """
+        Create rkdit Mol object.
+
+        Returns
+        -------
+        rdkit.Chem.RWMol
+            rdkit Mol object.
+        """
+        backend_module = _return_ext_interface_modules("rdkit")
+        return backend_module._create_mol_from_structure(self)
 
     def _get_position(self, index: int, wrap: bool):
         """Get cartesian and scaled position and (optionally) wrap them back into the unit cell."""
