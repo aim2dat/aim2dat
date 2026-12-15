@@ -258,7 +258,7 @@ def _compare_structures_coord(
             multiplicities[i] = 1.0
         else:
             mult_to_add = [i]
-            all_sites = sites1
+            # all_sites = sites1
             for j, sites2 in matched_sites.items():
                 if i == j:
                     continue
@@ -266,8 +266,9 @@ def _compare_structures_coord(
                     continue
                 if sites1.issubset(sites2) or sites2.issubset(sites1):
                     mult_to_add.append(j)
-                    all_sites.update(sites2)
-            if len(mult_to_add) != target_mult or len(all_sites) != target_mult:
+                    # all_sites.update(sites2)
+            # print(i, mult_to_add, all_sites, target_mult)
+            if len(mult_to_add) != target_mult:  # or len(all_sites) != target_mult:
                 return False
 
             for j in mult_to_add:
