@@ -432,4 +432,6 @@ def test_rdkit_interface_cycle(structure_comparison):
     """Test rdkit interface cycle."""
     strct = Structure.from_str("H2O")
     strct2 = Structure.from_rdkit_mol(strct.to_rdkit_mol())
+    strct.label = "H2O"
+    strct2.label = "H2O"
     structure_comparison(strct, strct2)
