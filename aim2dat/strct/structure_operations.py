@@ -463,6 +463,7 @@ class StructureOperations(AnalysisMixin, ManipulationMixin):
         key1: Union[str, int],
         key2: Union[str, int],
         distance_threshold: float = 0.1,
+        rel: bool = True,
         distinguish_kinds: bool = False,
         **cn_kwargs,
     ) -> bool:
@@ -481,6 +482,8 @@ class StructureOperations(AnalysisMixin, ManipulationMixin):
             case, ``key1`` and ``key2`` must be of same length).
         distance_threshold : float
             Distance threshold to consider two neighbouring atoms equivalent.
+        rel : bool
+            Whether to use relative threshold to consider two neighbouring atoms equivalent.
         distinguish_kinds: bool (optional)
             Whether different kinds should be distinguished e.g. Ni0 and Ni1 would be considered as
             different elements if ``True``.
@@ -491,6 +494,7 @@ class StructureOperations(AnalysisMixin, ManipulationMixin):
             Returns ``True`` if the structures match and otherwise ``False``.
         """
         cn_kwargs["distance_threshold"] = distance_threshold
+        cn_kwargs["rel"] = rel
         cn_kwargs["distinguish_kinds"] = distinguish_kinds
         return self._compare_structures(
             compare_function=_compare_structures_coord,
@@ -641,6 +645,7 @@ class StructureOperations(AnalysisMixin, ManipulationMixin):
         confined: list = None,
         remove_structures: bool = False,
         distance_threshold: float = 0.1,
+        rel: bool = True,
         distinguish_kinds: bool = False,
         **cn_kwargs,
     ) -> List[Tuple[str]]:
@@ -656,6 +661,8 @@ class StructureOperations(AnalysisMixin, ManipulationMixin):
             Whether to remove the duplicate structures.
         distance_threshold : float
             Distance threshold to consider two neighbouring atoms equivalent.
+        rel : bool
+            Whether to use relative threshold to consider two neighbouring atoms equivalent.
         distinguish_kinds: bool (optional)
             Whether different kinds should be distinguished e.g. Ni0 and Ni1 would be considered as
             different elements if ``True``.
@@ -666,6 +673,7 @@ class StructureOperations(AnalysisMixin, ManipulationMixin):
             List of tuples containing the indices of the found duplicate pairs.
         """
         cn_kwargs["distance_threshold"] = distance_threshold
+        cn_kwargs["rel"] = rel
         cn_kwargs["distinguish_kinds"] = distinguish_kinds
         return self._find_duplicate_structures(
             _compare_structures_coord, cn_kwargs, None, confined, remove_structures
@@ -869,8 +877,10 @@ class StructureOperations(AnalysisMixin, ManipulationMixin):
         key2: Union[str, int],
         site_index1: int,
         site_index2: int,
+        distance_threshold: float = 1e-2,
+        rel: bool = True,
         distinguish_kinds: bool = False,
-        threshold: float = 1e-2,
+        threshold: float = None,
         **cn_kwargs,
     ):
         """
@@ -890,8 +900,10 @@ class StructureOperations(AnalysisMixin, ManipulationMixin):
         distinguish_kinds: bool (optional)
             Whether different kinds should be distinguished e.g. Ni0 and Ni1 would be considered as
             different elements if ``True``.
-        threshold : float (optional)
+        distance_threshold : float
             Threshold to consider two sites equivalent.
+        rel : bool
+            Whether to use relative threshold to consider two neighbouring atoms equivalent.
         cn_kwargs :
             Optional keyword arguments passed on to the ``calc_coordination`` function.
 
@@ -900,9 +912,21 @@ class StructureOperations(AnalysisMixin, ManipulationMixin):
         bool
             Whether the two sites are equivalent or not.
         """
+        if threshold is not None:
+            from warnings import warn
+
+            warn(
+                "The `threshold` parameter is deprecated, please use `distance_threshold` "
+                + "instead.",
+                DeprecationWarning,
+                2,
+            )
+            distance_threshold = threshold
+
         compare_f_kwargs = {
             "distinguish_kinds": distinguish_kinds,
-            "threshold": threshold,
+            "distance_threshold": distance_threshold,
+            "rel": rel,
         }
         return self._compare_sites(
             key1,
@@ -988,7 +1012,8 @@ class StructureOperations(AnalysisMixin, ManipulationMixin):
         self,
         key: Union[str, int],
         distinguish_kinds: bool = False,
-        threshold: float = 1e-2,
+        distance_threshold: float = 1e-2,
+        rel: bool = True,
         **cn_kwargs,
     ):
         """
@@ -1002,8 +1027,10 @@ class StructureOperations(AnalysisMixin, ManipulationMixin):
         distinguish_kinds: bool (optional)
             Whether different kinds should be distinguished e.g. Ni0 and Ni1 would be considered as
             different elements if ``True``.
-        threshold : float (optional)
-            Threshold to consider two sites equivalent.
+        distance_threshold : float
+            Distance threshold to consider two neighbouring atoms equivalent.
+        rel : bool
+            Whether to use relative threshold to consider two neighbouring atoms equivalent.
         cn_kwargs :
             Optional keyword arguments passed on to the ``calc_coordination`` function.
 
@@ -1012,7 +1039,8 @@ class StructureOperations(AnalysisMixin, ManipulationMixin):
         dict :
             Dictionary grouping equivalent sites.
         """
-        cn_kwargs["threshold"] = threshold
+        cn_kwargs["distance_threshold"] = distance_threshold
+        cn_kwargs["rel"] = rel
         return self._find_equivalent_sites(
             key, self.compare_sites_via_coordination, cn_kwargs, None, distinguish_kinds
         )

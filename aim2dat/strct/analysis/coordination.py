@@ -210,7 +210,12 @@ def _calculate_statistical_quantities(structure, sites, stat_keys, is_optional):
 
 
 def _coordination_compare_sites(
-    structures, site_indices, calc_properties, distinguish_kinds, threshold
+    structures,
+    site_indices,
+    calc_properties,
+    distinguish_kinds,
+    distance_threshold,
+    rel,
 ):
     # TODO: consider angles, too.
     site_infos = [calc_properties[idx]["sites"][site_indices[idx]] for idx in range(2)]
@@ -223,10 +228,13 @@ def _coordination_compare_sites(
     equal_list = []
     for neigh1 in site_infos[0]["neighbours"]:
         for neigh2_idx, neigh2 in enumerate(site_infos[1]["neighbours"]):
+            dist = abs(neigh1["distance"] - neigh2["distance"])
+            if rel:
+                dist /= neigh1["distance"]
             if (
                 neigh2_idx not in equal_list
                 and neigh1[comp_type] == neigh2[comp_type]
-                and abs(neigh1["distance"] - neigh2["distance"]) < threshold
+                and dist < distance_threshold
             ):
                 equal_list.append(neigh2_idx)
                 break
