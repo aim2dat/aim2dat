@@ -186,8 +186,7 @@ def read_phonopy_proj_dos(
         "energy": phonopy_pdos["frequency_points"].tolist(),
         "unit_x": "states/THz/cell",
         "pdos": [
-            {"kind": symbol, "total": pdos.tolist()}
-            for symbol, pdos in zip(symbols, pdos_values)
+            {"kind": symbol, "total": pdos.tolist()} for symbol, pdos in zip(symbols, pdos_values)
         ],
     }
     return pdos
