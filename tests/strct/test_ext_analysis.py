@@ -17,6 +17,7 @@ from aim2dat.strct.ext_analysis import (
     calc_graph,
     calc_hydrogen_bonds,
     calc_planes,
+    calc_bond_orders,
 )
 from aim2dat.io import read_yaml_file
 
@@ -245,3 +246,31 @@ def test_calc_hydrogen_bonds():
         index_constraint=[104, 128, 129, 130, 131, 132, 148, 200, 201],
     )
     assert hbonds == ((128, 201, 200), (200, 132, 131))
+
+
+def test_bond_order_calculation():
+    """Test bond order calculation."""
+    strct = Structure.from_str("water")
+    bo = calc_bond_orders(strct)
+    assert bo == {(0, 1): 1, (0, 2): 1}
+
+    strct = Structure.from_file(STRUCTURES_PATH + "Imidazole.xyz")
+    bo = calc_bond_orders(strct)
+    assert bo == {
+        (0, 1): "aromatic",
+        (0, 4): "aromatic",
+        (0, 8): 1,
+        (1, 2): "aromatic",
+        (1, 7): 1,
+        (2, 3): "aromatic",
+        (2, 6): 1,
+        (3, 4): "aromatic",
+        (3, 5): 1,
+        (8, 9): 1,
+        (8, 10): 1,
+        (8, 11): 1,
+    }
+
+    strct = Structure.from_file(STRUCTURES_PATH + "CHBrClF.yaml")
+    bo = calc_bond_orders(strct)
+    assert bo == {(0, 3): 1, (1, 3): 1, (2, 3): 1, (3, 4): 1}

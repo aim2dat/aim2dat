@@ -21,6 +21,7 @@ from aim2dat.strct.ext_analysis.dscribe_descriptors import (
     calc_mbtr_descriptor,
 )
 from aim2dat.strct.ext_analysis.h_bonds import calc_hydrogen_bonds
+from aim2dat.strct.ext_analysis.bond_order import calc_bond_orders
 
 
 __all__ = [
@@ -31,6 +32,7 @@ __all__ = [
     "calc_warren_cowley_order_p",
     "calc_planes",
     "calc_hydrogen_bonds",
+    "calc_bond_orders",
     "calc_interaction_matrix",
     "calc_acsf_descriptor",
     "calc_soap_descriptor",

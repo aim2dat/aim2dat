@@ -210,6 +210,7 @@ def test_compare_structures_via_coordination(structure1, structure2, distinguish
         "method": "voronoi",
         "distance_threshold": 0.1,
         "distinguish_kinds": distinguish_kinds,
+        "rel": False,
     }
     strct_collect = StructureCollection()
     for structure in [structure1, structure2]:
@@ -248,6 +249,7 @@ def test_compare_sites_via_coordination(
             site_index2,
             distinguish_kinds=distinguish_kinds,
             method="minimum_distance",
+            rel=False,
         )
         == ref_value
     )
