@@ -23,7 +23,7 @@ from aim2dat.wfl.aiida.utils import create_aiida_node
 from aim2dat.utils.dict_tools import dict_set_parameter
 
 
-pytest_plugins = ["aiida.manage.tests.pytest_fixtures"]
+pytest_plugins = ["aiida.tools.pytest_fixtures"]
 
 
 STRUCTURES_PATH = os.path.dirname(__file__) + "/strct/structures/"
@@ -279,7 +279,10 @@ def matplotlib_figure_comparison():
             _check_patch(patch, ref_dict["patches"][idx0], label + "patch" + str(idx0), tolerance)
 
     def _check_line(line, ref_dict, label, tolerance):
-        assert line.get_color() == ref_dict["color"], f"`color` of {label} doesn't match."
+        color = (
+            tuple(ref_dict["color"]) if isinstance(ref_dict["color"], list) else ref_dict["color"]
+        )
+        assert line.get_color() == color, f"`color` of {label} doesn't match."
         assert all(
             abs(val0 - val1) < tolerance for val0, val1 in zip(line.get_xdata(), ref_dict["xdata"])
         ), f"`xdata` of {label} doesn't match."
