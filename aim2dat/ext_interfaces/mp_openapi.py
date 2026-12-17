@@ -59,9 +59,7 @@ def _download_structures(
         response.raise_for_status()
         query_result = response.json()
         for entry in query_result["data"]:
-            additional_data = _retrieve_additional_data(
-                session, link, entry["material_id"], property_data
-            )
+            additional_data = _retrieve_additional_data(session, link, entry, property_data)
             structure = _parse_entry(entry, additional_data, mp_version, inc_structure)
             if structure is not None:
                 entries.append(structure)
@@ -81,7 +79,7 @@ def _download_structure_by_id(
     if "error" in entry:
         raise ValueError(entry["error"])
     entry = entry["data"][0]
-    additional_data = _retrieve_additional_data(session, link, entry["material_id"], property_data)
+    additional_data = _retrieve_additional_data(session, link, entry, property_data)
     return _parse_entry(entry, additional_data, mp_version, structure_type)
 
 
@@ -143,7 +141,7 @@ def _parse_entry(
 
 
 def _retrieve_additional_data(
-    session: requests.Session, link: str, mp_id: str, property_data: list
+    session: requests.Session, link: str, entry: dict, property_data: list
 ) -> dict:
     def retrieve_mp_object(session, link, link_suffix, params, unpack_obj):
         params.update({"_all_fields": True})
@@ -167,12 +165,13 @@ def _retrieve_additional_data(
             content = gzipfile.read()
         return json.loads(content)
 
+    mp_id = entry["material_id"]
     additional_data = {}
     el_structure_data = {"bandstructure": None, "dos": None}
     if "el_band_structure" in property_data or "el_dos" in property_data:
         response = session.get(
             link + "materials/electronic_structure/",
-            params={"_fields": "bandstructure,dos", "material_ids": mp_id},
+            params={"_fields": "bandstructure,dos", "material_ids": mp_id, "id_format": "legacy"},
         )
         response.raise_for_status()
         el_structure_data = response.json()["data"][0]
@@ -189,19 +188,11 @@ def _retrieve_additional_data(
                 break
         if task_id is not None:
             additional_data["el_band_structure"] = retrieve_mp_s3_object("bandstructures", task_id)
-    if "ph_band_structure" in property_data or "ph_dos" in property_data:
-        phonon_data = retrieve_mp_object(
-            session, link, "materials/phonon/", {"material_ids": mp_id}, False
-        )
-        if phonon_data[0].get("phonon_bandstructure"):
-            additional_data["ph_band_structure"] = phonon_data[0]["phonon_bandstructure"]
-        if phonon_data[0].get("phonon_dos"):
-            additional_data["ph_dos"] = phonon_data[0]["phonon_dos"]
     if "el_dos" in property_data and el_structure_data["dos"] is not None:
         additional_data["el_dos"] = retrieve_mp_s3_object("dos", task_id)
     if "xas_spectra" in property_data:
         additional_data["xas_spectra"] = retrieve_mp_object(
-            session, link, "materials/xas", {"material_ids": mp_id}, False
+            session, link, "materials/xas", {"task_ids": mp_id}, False
         )
     return additional_data
 
@@ -236,14 +227,6 @@ def _convert_el_band_structure(band_structure: dict) -> dict:
     return bands_dict
 
 
-def _convert_ph_band_structure(band_structure: dict) -> dict:
-    band_structure["is_spin_polarized"] = False
-    band_structure["kpoints"] = band_structure.pop("qpoints")
-    band_structure["efermi"] = 0.0
-    band_structure["bands"] = {"1": band_structure.pop("bands")}
-    return _convert_el_band_structure({"data": band_structure})
-
-
 def _convert_el_dos(dos: dict) -> dict:
     energy = [e0 - dos["data"]["efermi"] for e0 in dos["data"]["energies"]]
     dos_dict = {
@@ -271,18 +254,11 @@ def _convert_el_dos(dos: dict) -> dict:
     return dos_dict
 
 
-def _convert_ph_dos(dos: dict) -> dict:
-    dos["energies"] = dos.pop("frequencies")
-    dos["densities"] = {"1": dos.pop("densities")}
-    dos["efermi"] = 0.0
-    return _convert_el_dos({"data": dos})
-
-
 def _convert_xas_spectra(xas_spectra: dict) -> dict:
     spectra_dict = {}
     for xas_spectrum in xas_spectra:
         spectra_dict[
-            xas_spectrum["spectrum"]["absorbing_element"]
+            xas_spectrum["spectrum"]["absorbing_element"]["element"]
             + "_"
             + xas_spectrum["spectrum"]["edge"]
             + "_"

@@ -162,7 +162,7 @@ def test_mp_openapi_interface(structure_comparison):
     [
         (
             "mp-573763",
-            ["el_band_structure", "el_dos", "ph_band_structure", "ph_dos"],
+            ["el_band_structure", "el_dos"],
             {"mp_openapi": [1, ["Cs", "Te"]]},
         ),
         ("mp-35925", ["xas_spectra"], {"mp_openapi": [1, ["Ni", "O"]]}),
