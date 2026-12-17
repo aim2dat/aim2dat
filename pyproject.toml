@@ -88,6 +88,7 @@ plots = [
     "plotly>=5.11.0",
 ]
 tests = [
+    "ase==3.28.0",
     "aiida-core>=2.1.0",
     "seekpath>=2.0.1",
     "pyxtal>=0.3.4",
