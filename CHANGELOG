@@ -7,7 +7,7 @@ Version 0.5.0
 
 **Enhancements:**
 
-* New read/write functions for FHI-aims geometry, cif, xsf, xyz, and Gaussian cube file formats have been added and interfaced to the ``strct.Structure`` and ``strct.StructureCollection`` classes (`PR 189 <https://github.com/aim2dat/aim2dat/pull/189>`_, `PR 205 <https://github.com/aim2dat/aim2dat/pull/205>`_, `PR 206 <https://github.com/aim2dat/aim2dat/pull/206>`_).
+* New read/write functions for FHI-aims geometry, cif, xsf, xyz, and Gaussian cube file formats have been added and interfaced to the ``strct.Structure`` and ``strct.StructureCollection`` classes (`PR #189 <https://github.com/aim2dat/aim2dat/pull/189>`_, `PR #205 <https://github.com/aim2dat/aim2dat/pull/205>`_, `PR #206 <https://github.com/aim2dat/aim2dat/pull/206>`_).
 * The ``strct.ext_analysis.calc_molecular_fragments`` function has now the option to exclude periodic images via the keyword argument ``include_periodic_images`` (`PR #191 <https://github.com/aim2dat/aim2dat/pull/191>`_).
 * ``strct.ext_manipulation.add_structure_position`` now supports the addition to add molecules at a certain position (`PR #195 <https://github.com/aim2dat/aim2dat/pull/195>`_).
 * New metals are added to ``aiida_workflows.cp2k.parameter_files.basis_sets.yaml`` (`PR #202 <https://github.com/aim2dat/aim2dat/pull/202>`_).
@@ -48,7 +48,7 @@ Version 0.5.0
 * The ``strct.ext_analysis.calc_prdf`` and the ``strct.Structure.calc_ffingerprint`` functions have been revised to just return a single dicionary (`PR #216 <https://github.com/aim2dat/aim2dat/pull/216>`_).
 * The ``plots.PartialRDFPlot`` class has a new more general import function (``PartialRDFPlot.import_rdf``) replacing the ``PartialRDFPlot.import_ffingerprint`` function (`PR #216 <https://github.com/aim2dat/aim2dat/pull/216>`_).
 * All AiiDA workflows have been moved to the ``wfl`` sub-package to allowing shorter import paths and a flexible user interface in the future (`PR #219 <https://github.com/aim2dat/aim2dat/pull/219>`_).
-* The retrieval of the phonon band structure and density of states have been removed from the ``strct.StructureImporter`` class due to the increasing maintenance workload (`PR #219 <https://github.com/aim2dat/aim2dat/pull/221>`_).
+* The retrieval of the phonon band structure and density of states have been removed from the ``strct.StructureImporter`` class due to the increasing maintenance workload (`PR #221 <https://github.com/aim2dat/aim2dat/pull/221>`_).
 
 
 Version 0.4.0
