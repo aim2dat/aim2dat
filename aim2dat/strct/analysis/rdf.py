@@ -56,7 +56,7 @@ def _calculate_prdf(structure, r_max, delta_bin, distinguish_kinds, method):
             el_product = len(element_dict[el_pair[0]]) * len(element_dict[el_pair[1]])
             return volume / (4.0 * delta_bin * np.pi * distances**2.0 * el_product)
 
-    volume = structure["cell_volume"]
+    volume = 1.0 if structure["cell_volume"] is None else structure["cell_volume"]
     elements_uc = structure["elements"]
     positions_uc = structure.get_positions(cartesian=True, wrap=True)
     elements_sc, kinds_sc, positions_sc, indices_sc, _, _ = _create_supercell_positions(
