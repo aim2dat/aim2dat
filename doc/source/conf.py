@@ -59,6 +59,10 @@ autoapi_ignore = [
 ]
 autoapi_member_order = "groupwise"
 nonpublic_subpackages = [
+    "aim2dat.wfl.aiida.chargemol",
+    "aim2dat.wfl.aiida.cp2k",
+    "aim2dat.wfl.aiida.critic2",
+    "aim2dat.wfl.aiida.enumlib",
     "aim2dat.aiida_workflows.chargemol",
     "aim2dat.aiida_workflows.cp2k",
     "aim2dat.aiida_workflows.critic2",
