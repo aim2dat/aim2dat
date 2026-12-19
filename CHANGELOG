@@ -2,6 +2,14 @@
 Changelog
 =========
 
+Version 0.5.1
+=============
+
+**Fixes:**
+
+* The calculation of the radial distribution function was broken due to `PR #216 <https://github.com/aim2dat/aim2dat/pull/216>`_ for non-periodic structures (`PR #224 <https://github.com/aim2dat/aim2dat/pull/224>`_).
+
+
 Version 0.5.0
 =============
 
